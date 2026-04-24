@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Vagaza Hospitality">
+  <defs>
+    <linearGradient id="vagaza-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D4A95A"/>
+      <stop offset="45%" stop-color="#B8894A"/>
+      <stop offset="100%" stop-color="#6F4F27"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="#F5EFE6"/>
+  <!-- Sparkle -->
+  <g fill="url(#vagaza-gold)">
+    <path d="M300 70 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z"/>
+  </g>
+  <!-- Crescent -->
+  <path d="M260 140 q40 -55 80 0 q-40 -25 -80 0z" fill="url(#vagaza-gold)"/>
+  <!-- Ornate V monogram -->
+  <g fill="none" stroke="url(#vagaza-gold)" stroke-width="9" stroke-linecap="round">
+    <!-- Left loop -->
+    <path d="M225 200 C 205 260 220 305 270 325 Q 300 335 300 300"/>
+    <!-- Right loop -->
+    <path d="M375 200 C 395 260 380 305 330 325 Q 300 335 300 300"/>
+    <!-- Center leaf -->
+    <path d="M300 195 C 288 240 288 280 300 325 C 312 280 312 240 300 195z" fill="url(#vagaza-gold)" stroke="none"/>
+    <!-- V point -->
+    <path d="M260 310 L300 385 L340 310"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="300" y="475"
+        font-family="'Playfair Display', 'Cormorant Garamond', Georgia, serif"
+        font-size="86"
+        font-weight="500"
+        letter-spacing="6"
+        text-anchor="middle"
+        fill="url(#vagaza-gold)">VAGAZA</text>
+  <!-- Hospitality line -->
+  <line x1="170" y1="520" x2="255" y2="520" stroke="url(#vagaza-gold)" stroke-width="2"/>
+  <line x1="345" y1="520" x2="430" y2="520" stroke="url(#vagaza-gold)" stroke-width="2"/>
+  <text x="300" y="528"
+        font-family="'Playfair Display', Georgia, serif"
+        font-size="22"
+        letter-spacing="8"
+        text-anchor="middle"
+        fill="url(#vagaza-gold)">HOSPITALITY</text>
+</svg>

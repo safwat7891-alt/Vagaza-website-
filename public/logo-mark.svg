@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" role="img" aria-label="Vagaza">
+  <defs>
+    <linearGradient id="mark-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D4A95A"/>
+      <stop offset="45%" stop-color="#B8894A"/>
+      <stop offset="100%" stop-color="#6F4F27"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#mark-gold)">
+    <path d="M100 10 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z"/>
+  </g>
+  <path d="M70 55 q30 -40 60 0 q-30 -18 -60 0z" fill="url(#mark-gold)"/>
+  <g fill="none" stroke="url(#mark-gold)" stroke-width="7" stroke-linecap="round">
+    <path d="M45 95 C 30 140 45 175 80 188 Q 100 194 100 175"/>
+    <path d="M155 95 C 170 140 155 175 120 188 Q 100 194 100 175"/>
+    <path d="M65 180 L100 230 L135 180"/>
+  </g>
+  <path d="M100 90 C 92 125 92 155 100 188 C 108 155 108 125 100 90z" fill="url(#mark-gold)"/>
+</svg>

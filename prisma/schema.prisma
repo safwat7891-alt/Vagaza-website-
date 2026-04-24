@@ -1,0 +1,197 @@
+// Vagaza Hospitality — PostgreSQL / Prisma schema
+// Designed for scalable direct-booking across 1000+ rental units.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  GUEST
+}
+
+enum PropertyType {
+  VILLA
+  CHALET
+  APARTMENT
+  TOWNHOUSE
+  STUDIO
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  REJECTED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  REFUNDED
+}
+
+enum PricingRuleType {
+  SEASONAL     // date-range override
+  WEEKEND      // percentage multiplier on Fri/Sat
+  HOLIDAY      // fixed price override on specific dates
+  LAST_MINUTE  // percentage discount
+  LONG_STAY    // percentage discount for N+ nights
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String?
+  name          String
+  phone         String?
+  role          Role      @default(GUEST)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  bookings      Booking[] @relation("GuestBookings")
+  managed       Property[] @relation("PropertyManager")
+
+  @@index([role])
+}
+
+model Property {
+  id                String        @id @default(cuid())
+  slug              String        @unique
+  name              String
+  type              PropertyType  @default(VILLA)
+  description       String        @db.Text
+  shortDescription  String?
+  location          String        // "North Coast", "Ain Sokhna", etc.
+  address           String?
+  latitude          Float?
+  longitude         Float?
+
+  bedrooms          Int           @default(1)
+  bathrooms         Int           @default(1)
+  maxGuests         Int           @default(2)
+  sizeSqm           Int?
+
+  basePrice         Int           // nightly rate in minor units (piastres / cents)
+  weekendPrice      Int?          // optional explicit weekend rate; if null we apply weekendMultiplier
+  weekendMultiplier Float         @default(1.25)
+  cleaningFee       Int           @default(0)
+  serviceFeePercent Float         @default(0)
+  currency          String        @default("EGP")
+
+  minNights         Int           @default(1)
+  maxNights         Int           @default(30)
+
+  amenities         String[]      @default([])
+  images            PropertyImage[]
+  pricingRules      PricingRule[]
+  bookings          Booking[]
+  blockedDates      BlockedDate[]
+
+  whatsappNumber    String?
+  published         Boolean       @default(true)
+  featured          Boolean       @default(false)
+
+  managerId         String?
+  manager           User?         @relation("PropertyManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([location])
+  @@index([published])
+  @@index([featured])
+}
+
+model PropertyImage {
+  id          String    @id @default(cuid())
+  propertyId  String
+  property    Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  url         String
+  alt         String?
+  position    Int       @default(0)
+  isCover     Boolean   @default(false)
+
+  @@index([propertyId, position])
+}
+
+model PricingRule {
+  id          String          @id @default(cuid())
+  propertyId  String
+  property    Property        @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  type        PricingRuleType
+  name        String
+  startDate   DateTime?       @db.Date
+  endDate     DateTime?       @db.Date
+  price       Int?            // fixed override
+  multiplier  Float?          // e.g. 1.5 for peak; 0.9 for last-minute discount
+  minNights   Int?            // for LONG_STAY rules
+  priority    Int             @default(0)
+  active      Boolean         @default(true)
+
+  @@index([propertyId, startDate, endDate])
+}
+
+model Booking {
+  id            String         @id @default(cuid())
+  reference     String         @unique @default(cuid())
+  propertyId    String
+  property      Property       @relation(fields: [propertyId], references: [id])
+
+  guestId       String?
+  guest         User?          @relation("GuestBookings", fields: [guestId], references: [id], onDelete: SetNull)
+  guestName     String
+  guestEmail    String
+  guestPhone    String
+  guestCount    Int            @default(1)
+  specialRequests String?      @db.Text
+
+  checkIn       DateTime       @db.Date
+  checkOut      DateTime       @db.Date
+  nights        Int
+
+  nightlyBreakdown Json?       // array of { date, price } for audit
+  subtotal      Int
+  cleaningFee   Int            @default(0)
+  serviceFee    Int            @default(0)
+  discount      Int            @default(0)
+  totalPrice    Int
+  currency      String         @default("EGP")
+
+  status        BookingStatus  @default(PENDING)
+  paymentStatus PaymentStatus  @default(UNPAID)
+  paymentIntentId String?      // Stripe-ready
+
+  cancelledAt   DateTime?
+  confirmedAt   DateTime?
+  notes         String?        @db.Text
+
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([propertyId, checkIn, checkOut])
+  @@index([status])
+  @@index([guestEmail])
+}
+
+// Admin-blocked or externally booked dates (e.g. owner stays, maintenance).
+// Kept separate from Booking to allow simple calendar overrides.
+model BlockedDate {
+  id          String    @id @default(cuid())
+  propertyId  String
+  property    Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  startDate   DateTime  @db.Date
+  endDate     DateTime  @db.Date
+  reason      String?
+  createdAt   DateTime  @default(now())
+
+  @@index([propertyId, startDate, endDate])
+}

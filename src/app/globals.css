@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-sand-50 text-charcoal-900 antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3, h4 {
+    @apply font-serif tracking-tight;
+  }
+  a {
+    @apply transition-colors;
+  }
+}
+
+@layer components {
+  .container-vagaza {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-600 px-6 py-3 text-sm font-medium uppercase tracking-widest text-sand-50 shadow-gold transition hover:bg-gold-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold-400 px-6 py-3 text-sm font-medium uppercase tracking-widest text-gold-700 transition hover:bg-gold-400 hover:text-sand-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm text-gold-700 transition hover:text-gold-900;
+  }
+  .field {
+    @apply w-full rounded-md border border-sand-300 bg-white/80 px-4 py-3 text-sm text-charcoal-900 placeholder:text-charcoal-900/40 focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-200;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-[0.18em] text-gold-700;
+  }
+  .card {
+    @apply rounded-2xl bg-white/80 shadow-soft ring-1 ring-sand-200/80;
+  }
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.3em] text-gold-600;
+  }
+  .divider-gold {
+    @apply mx-auto my-4 h-px w-24 bg-gradient-to-r from-transparent via-gold-400 to-transparent;
+  }
+}
+
+/* Luxury hero backdrop */
+.hero-overlay::after {
+  content: "";
+  @apply absolute inset-0 bg-hero-gradient;
+}
